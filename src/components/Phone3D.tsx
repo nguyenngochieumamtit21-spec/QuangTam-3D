@@ -1,5 +1,6 @@
 import '@google/model-viewer'
 import { useEffect, useRef } from 'react'
+import type { ModelViewerElement as GoogleModelViewerElement } from '@google/model-viewer'
 
 interface Phone3DProps {
   src: string
@@ -9,12 +10,10 @@ interface Phone3DProps {
   interactive?: boolean
   initialOrbit?: string
   colorTint?: string
+  colorableMaterialNames?: readonly string[]
 }
 
-type ModelViewerElement = HTMLElement & {
-  cameraOrbit: string
-  cameraTarget: string
-}
+type ModelViewerElement = GoogleModelViewerElement
 
 export default function Phone3D({
   src,
@@ -24,9 +23,38 @@ export default function Phone3D({
   interactive = true,
   initialOrbit = '0deg 75deg auto',
   colorTint,
+  colorableMaterialNames,
 }: Phone3DProps) {
   const resolvedHeight = typeof height === 'number' ? `${height}px` : height
   const viewerRef = useRef<ModelViewerElement>(null)
+  const originalColorFactors = useRef(new Map<object, [number, number, number, number]>())
+
+  useEffect(() => {
+    if (!colorableMaterialNames?.length) return
+
+    const viewer = viewerRef.current
+    if (!viewer) return
+
+    const materialNames = new Set(colorableMaterialNames)
+    const updateMaterialColors = () => {
+      for (const material of viewer.model?.materials ?? []) {
+        if (!materialNames.has(material.name)) continue
+
+        let originalColor = originalColorFactors.current.get(material)
+        if (!originalColor) {
+          const factor = material.pbrMetallicRoughness.baseColorFactor
+          originalColor = [factor[0], factor[1], factor[2], factor[3]]
+          originalColorFactors.current.set(material, originalColor)
+        }
+
+        material.pbrMetallicRoughness.setBaseColorFactor(colorTint ?? originalColor)
+      }
+    }
+
+    viewer.addEventListener('load', updateMaterialColors)
+    updateMaterialColors()
+    return () => viewer.removeEventListener('load', updateMaterialColors)
+  }, [colorableMaterialNames, colorTint])
 
   useEffect(() => {
     if (!interactive) return
@@ -52,6 +80,8 @@ export default function Phone3D({
     }
   }, [initialOrbit, interactive])
 
+  const usesMaterialColor = Boolean(colorableMaterialNames?.length)
+
   return (
     <div style={{ position: 'relative', width: '100%', height: resolvedHeight }}>
       <model-viewer
@@ -69,10 +99,10 @@ export default function Phone3D({
           height: '100%',
           background: 'transparent',
           pointerEvents: interactive ? undefined : 'none',
-          filter: colorTint ? 'saturate(1.15)' : undefined,
+          filter: colorTint && !usesMaterialColor ? 'saturate(1.15)' : undefined,
         }}
       />
-      {colorTint && (
+      {colorTint && !usesMaterialColor && (
         <div
           aria-hidden
           style={{

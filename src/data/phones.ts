@@ -118,6 +118,7 @@ export const phones: Phone[] = [
   },
   {
     id: 'iphone-13-pro-max', brand: 'Apple', name: 'iPhone 13 Pro Max', storage: '256GB', price: 21990000, tag: 'Like New',
+    model3d: '/models/iphone-13-pro-max.glb',
     colors: [
       { name: 'Xanh Alpine', hex: '#8fa6a1' }, { name: 'Xanh Sierra', hex: '#9bb8d1' },
       { name: 'Graphite', hex: '#505050' }, { name: 'Vàng', hex: '#f0e3c6' },
@@ -127,6 +128,7 @@ export const phones: Phone[] = [
   },
   {
     id: 'iphone-12-pro-max', brand: 'Apple', name: 'iPhone 12 Pro Max', storage: '256GB', price: 18990000, tag: 'Like New',
+    model3d: '/models/iphone-12-pro-max.glb',
     colors: [
       { name: 'Xanh Thái Bình Dương', hex: '#4c5b64' }, { name: 'Graphite', hex: '#505050' },
       { name: 'Vàng', hex: '#f0e3c6' }, { name: 'Bạc', hex: '#d9d9d7' },

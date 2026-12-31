@@ -8,6 +8,12 @@ import { lockScroll } from '../lib/scroll'
 import PhoneArt from './PhoneArt'
 import Phone3D from './Phone3D'
 
+const iphone12ProMaxColorMaterials = [
+  'COLOUR_Black_Body',
+  'COLOUR_Black_Backpanel',
+  'COLOUR_Black_Antenna',
+]
+
 export default function PhoneModal({ phone, onClose }: { phone: Phone; onClose: () => void }) {
   const [selectedColorIndex, setSelectedColorIndex] = useState(0)
 
@@ -28,7 +34,8 @@ export default function PhoneModal({ phone, onClose }: { phone: Phone; onClose: 
   const selectedColor = phone.colors[selectedColorIndex]
   const selectedImage = selectedColor.image ?? (!selectedColor.model3d ? phone.image : undefined)
   const selectedModel3d = selectedColor.model3d ?? (!selectedColor.image ? phone.model3d : undefined)
-  const colorTint = selectedColorIndex > 0 ? selectedColor.hex : undefined
+  const usesMaterialColor = phone.id === 'iphone-12-pro-max'
+  const colorTint = selectedColorIndex > 0 || usesMaterialColor ? selectedColor.hex : undefined
 
   return (
     <motion.div
@@ -68,6 +75,7 @@ export default function PhoneModal({ phone, onClose }: { phone: Phone; onClose: 
                 alt={phone.name}
                 height="320px"
                 colorTint={colorTint}
+                colorableMaterialNames={usesMaterialColor ? iphone12ProMaxColorMaterials : undefined}
               />
             ) : (
               <PhoneArt color={selectedColor.hex} className="h-64 drop-shadow-[0_0_40px_rgba(124,58,237,.5)] sm:h-80" />
